@@ -1,0 +1,25 @@
+version: "3.9"
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    ports:
+    - "5672:5672" # AMQP
+    - "15672:15672" # Mgmt UI http://localhost:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-/}
+
+
+  publisher:
+    build: .
+    container_name: publisher-service
+    depends_on:
+      - rabbitmq
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_HOST: rabbitmq
+    ports:
+    - "8080:8080"
